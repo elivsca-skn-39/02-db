@@ -130,8 +130,68 @@ set
 select * from tbl_menu;
 rollback;
 
+
+# =========================================
+# delete (삭제)
+# - 지정된 행을 삭제 (where)
+/*
+    delete
+    from 테이블명
+    where 조건;
+*/
+
+-- 21번 메뉴 삭제
+delete
+from tbl_menu
+where menu_code = 21;
+
+select * from tbl_menu;
+rollback;
+
+-- 21번 메뉴 빼고 삭제
+delete
+from tbl_menu
+where menu_code < 21;
+
+select * from tbl_menu;
+rollback;
+
+
+-- # ===========================================
+-- # replace
+-- # - insert + update  (upsert 구문)
+-- # - 새로운 데이터를 테이블에 삽입할 때
+-- #    pk(식별자) 컬럼 값이 중복되는 것이 없으면 insert
+-- #    pk(식별자) 컬럼 값이 중복되면 update
+/*
+    REPLACE INTO <테이블명>
+    VALUES (입력데이터1, 입력데이터2, ... );
+ */
+
+-- 100번 메뉴를 upsert -> 100번 없음 -> insert
+replace into tbl_menu
+values(100,
+       '참기름커피',
+       3000,
+       8,
+       'Y'); # insert
+
 select * from tbl_menu;
 
+
+-- 100번 메뉴를 upsert -> 100번 있음 -> update 처럼 보이는 동작
+--  --> delete 후 다시 insert
+replace into tbl_menu
+values(100,
+       '소주맛 커피',
+       5000,
+       8,
+       'Y'); -- # update 모습
+      -- (실제)delete 후 insert 수행 (2행 반영)
+
+select * from tbl_menu;
+
+rollback;
 
 
 
