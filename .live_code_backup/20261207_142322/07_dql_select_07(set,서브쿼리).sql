@@ -1,0 +1,30 @@
+-- 07_dql_select_07(set,서브쿼리).sql
+
+-- ### SET OPERATORS(집합 연산)
+-- # - 두 개 이상의 select 결과(ResultSet)를 결합 
+
+-- UNION: 합집합
+SELECT 
+    menu_code,
+    menu_name,
+    menu_price,
+    category_code,
+    orderable_status
+FROM
+    tbl_menu
+WHERE
+    category_code = 10  -- 2,3,4,11,12,17
+UNION
+SELECT 
+    menu_name,
+    menu_price,
+    menu_code,
+    category_code,
+    orderable_status
+FROM
+    tbl_menu
+WHERE
+    menu_price < 9000; --  1,2,3,4,10,12,13,17,21
+
+
+
