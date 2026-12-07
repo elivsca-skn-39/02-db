@@ -1,0 +1,66 @@
+-- 08_dml.sql
+
+
+-- ===================================
+-- DML
+-- ===================================
+-- DML(Data Manipulation Language)
+-- Data를 조작(삽입, 수정, 삭제, 조회)하기 위해 사용하는 언어
+-- Data를 이용하려는 사용자와 DB사이의 인터페이스를 직접적으로 제공하는 언어로써 가장 많이 사용됨
+-- INSERT, UPDATE, DELETE, SELECT(DQL)
+
+# INSERT
+-- 새로운 행을 추가하는 구문이다.
+-- 테이블의 행의 수가 증가한다.
+-- insert요청시 처리된 행의 수가 반환된다. 
+
+# 문법
+-- 1. INSERT INTO <테이블명> VALUES (입력데이터1, 입력데이터2, ... );
+
+-- 2. INSERT INTO <테이블명>(컬럼명1,컬럼명2,...) VALUES (입력데이터1, 입력데이터2, ... );`
+--      - null을 허용하는 컬럼은 생략가능하다(생략되면 null값이 대입)
+--      - not null인 컬럼은 생략할 수 없다.(단, default값이 지정되면 생략가능)
+
+-- 3. INSERT INTO <테이블명>(컬럼명1,컬럼명2,...) VALUES
+--      (입력데이터1, 입력데이터2, ... ), (입력데이터1, 입력데이터2, ... ), ... ;
+
+
+/*
+# 행(record == row == tuple) 추가
+# - 제약조건에 위배되는 컬럼값이 하나라도 있으면 추가할 수 없다.
+# - not null컬럼에는 null값이 있을 수 없다.
+# - pk, unique 컬럼에는 중복값이 들어갈 수 없다.
+# - fk컬럼 참조하는 컬럼 이외의 값을 들어갈 수 없다.
+# - check컬럼 제시된 도메인외의 값을 들어갈 수 없다.
+*/
+
+-- # 문법 1. 테이블에 작성된 컬럼 순서대로 모든 값 작성
+insert into tbl_menu
+values(null, '바나나해장국', 9500, 4, 'Y');
+-- AUTO INCREMENT가 menu_code 값을 알아서 추가
+-- 자동 커밋 off -> 수동 커밋 전 까지는 DB에 실제 반영 X
+
+select * from tbl_menu;
+rollback; -- 커밋되지 않은 DML 내역을 모두 삭제
+select * from tbl_menu;
+
+
+-- # 문법 2. 작성한 컬럼 값 제공
+
+-- # menu_code 제외 -> 자동으로 null -> auto increment 적용
+insert into
+    tbl_menu(menu_price,
+             orderable_status,
+             menu_name,
+             category_code)
+values(
+       6500,
+       'Y',
+       '카카오 죽',
+       '6'
+      );
+
+select * from tbl_menu;
+
+
+
