@@ -1,0 +1,34 @@
+-- 09_tcl.sql
+
+
+/*
+# TCL(Transaction Control Language)
+# - 트랜잭션 제어 언어
+# - COMMIT, ROLLBACK, SAVEPOINT 등이 있음
+
+# Transaction이란?
+# - 한 번에 수행될 DML 논리적 작업 단위
+# - 하나의 트랜잭션을 이용해서 관련 작업을
+#   한 번에 완료 또는 취소할 수 있게하기 위해서 사용
+
+# ====================================================
+
+# MySQL은 기본적으로 Autocommit 활성화 상태
+*/
+
+-- 자동 커밋 해제
+-- 1) 위에 보이는 '자동 커밋' 체크 해제
+-- 2) set autocommit = off; 실행
+set autocommit = off;
+
+
+--  COMMIT : DML로 인한 변경 사항(Transaction)을 DB에 반영
+--  ROLLBACK : DML 변경 사항을 취소 (Transaction 내부 내용 폐기)
+
+start transaction;
+
+
+
+
+
+
