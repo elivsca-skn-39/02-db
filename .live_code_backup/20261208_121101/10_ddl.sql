@@ -1,0 +1,248 @@
+-- 10_ddl.sql
+
+/*
+# DDL (Data Definition Language)
+# - 데이터베이스 스키마(객체)를
+#   만들고(CREATE), 수정하고(ALTER), 삭제(DROP)하는 구문
+# - DDL 구문은 실행 시 바로 DB에 반영된다
+
+# [주의사항]
+# *** 절대 DML과 DDL을 혼용해서 작성하지 말자 ***
+# 1. DML 구문 수행 -> 트랜잭션에 담김
+# 2. 중간에 DDL 구문 수행
+# 3. 트랜잭션 내용이 자동 COMMIT
+*/
+
+-- # =================================
+-- ### create table
+/* [작성법]
+   create table [if not exists] 테이블명(
+     컬럼1 자료형 [제약조건|auto increment] [default] [comment],
+     컬럼2 자료형 [제약조건] [default] [comment],
+     컬럼3 자료형 [제약조건] [default] [comment],
+     ...
+   );
+ */
+
+-- # auto_increment : 숫자 자동 증가 옵션
+-- # 기본적으로 PK 컬럼에만 사용 가능
+
+create table product(
+  id    int primary key auto_increment comment '상품식별코드', 
+  name  varchar(100) not null comment '상품명', 
+  price int not null default 0 comment '상품가격',
+  created_at datetime default current_timestamp comment '상품등록일시'
+);
+
+
+-- 생성한 테이블 조회
+select * from product; 
+
+-- 테이블의 DDL 구문 확인
+show create table product;
+
+-- 테이블 설명 조회
+desc product;
+
+
+-- 테이블의 메타정보를 조회하는 구문
+select
+    *
+from
+    information_schema.tables
+where
+    table_schema = 'menudb'
+and
+    table_name = 'product';
+
+
+-- product 테이블에 데이터 추가(INSERT)
+insert into product(name) values('텀블러');
+select * from product;
+
+insert into product(name, price) values('머그컵', 5000);
+select * from product;
+
+
+-- # ===================================================
+-- ### 제약조건(constraint)
+-- # - 테이블 컬럼에 붙어
+-- #   INSERT, UPDATE 시 각 컬럼에 기록되는 값에 대한 조건을 설정하는 방법
+-- # - 데이터 무결성을 보장하는 목적으로 사용
+-- # - 종류: NOT NULL, UNIQUE, PRIMARY KEY, FOREIGN KEY, CHECK
+
+-- 제약조건 확인 방법
+desc product;
+
+select
+    *
+from
+    information_schema.table_constraints
+where
+    constraint_schema = 'menudb'
+and
+    table_name = 'tbl_menu';
+
+
+-- # NOT NULL : 지정된 컬럼은 NULL일 수 없다 == 값 필수
+-- # UNIQUE : 지정된 컬럼에는 중복되는 값을 저장할 수 없다
+
+DROP TABLE IF EXISTS user_unique;
+
+CREATE TABLE IF NOT EXISTS user_unique (
+    user_no INT NOT NULL,
+    user_id VARCHAR(255) NOT NULL,
+    user_pwd VARCHAR(255) NOT NULL,
+    user_name VARCHAR(255) NOT NULL,
+    gender VARCHAR(3),
+    phone VARCHAR(255) NOT NULL UNIQUE, -- 컬럼 레벨 제약 조건 설정
+    email VARCHAR(255)
+    -- , UNIQUE (phone) -- 테에블 레벨 제약 조건 설정
+);
+
+desc user_unique;
+
+INSERT INTO user_unique
+(user_no, user_id, user_pwd, user_name, gender, phone, email)
+VALUES
+(1, 'user01', 'pass01', '홍길동', '남', '010-1234-5678', 'hong123@gmail.com'),
+(2, 'user02', 'pass02', '유관순', '여', '010-777-7777', 'yu77@gmail.com');
+
+SELECT * FROM user_unique;
+
+
+-- INSERT -> UNIQUE 제약조건 위배
+INSERT INTO user_unique
+(user_no, user_id, user_pwd, user_name, gender, phone, email)
+VALUES
+(3, 'user03', 'pass03', '이순신', '남', '010-777-7777', 'lee222@gmail.com');
+-- Duplicate entry '010-777-7777' for key 'user_unique.phone'
+
+SELECT * FROM user_unique;
+
+-- UPDATE -> UNIQUE 제약조건 위배 
+update user_unique
+set
+  phone = '010-777-7777'
+where
+  user_no =1;  -- 홍길동의 전화번호를 유관순과 똑같이 변경
+-- Duplicate entry '010-777-7777' for key 'user_unique.phone'
+
+
+-- phone 값 변경 -> UNIQUE 제약조건 위배 해결
+-- + NON NULL 제약조건 위배
+INSERT INTO user_unique
+(user_no, user_id, user_pwd, user_name, gender, phone, email)
+VALUES
+(3, null, 'pass03',
+ '이순신', '남',
+ '010-8888-8888', 'lee222@gmail.com');
+--  Column 'user_id' cannot be null
+
+
+-- NOT NULL 제약조건 위배 해결
+INSERT INTO user_unique
+(user_no, user_id, user_pwd, user_name, gender, phone, email)
+VALUES
+(3, 'user01', 'pass03',
+ '이순신', '남',
+ '010-8888-8888', 'lee222@gmail.com');
+
+select * from user_unique;
+
+/*
+- NOT NULL 제약 조건은 컬럼 레벨로만 설정 가능!!!
+
+- 테이블 생성 시 NOT NULL 제외한 제약 조건은 컬럼/테이블 레벨 모두 가능
+  --> 테이블 레벨 작성을 추천(가독성이 좋음)
+*/
+
+
+-- # PRIMARY KEY (중요)
+-- # - 테이블 내 행을 구별하기 위한
+-- #     역할의 컬럼에 추가하는 제약조건
+-- # - NOT NULL + UNIQUE 특징을 가짐 (중복되지 않는 값 필수)
+-- # - PRIMARY KEY는 테이블 내에 1개만 설정 가능
+-- #   단, PK 설정이 적용되는 컬럼은 1개 또는 여러 개 묶음(복합키) 가능
+
+
+DROP TABLE IF EXISTS user_primarykey;
+
+CREATE TABLE IF NOT EXISTS user_primarykey (
+--     user_no INT PRIMARY KEY,
+    user_no INT,
+    user_id VARCHAR(255) NOT NULL,
+    user_pwd VARCHAR(255) NOT NULL,
+    user_name VARCHAR(255) NOT NULL,
+    gender VARCHAR(3),
+    phone VARCHAR(255) NOT NULL,
+    email VARCHAR(255),
+
+    PRIMARY KEY (user_no)  -- 테이블 레벨
+);
+
+-- 샘플 데이터 추가
+INSERT INTO user_primarykey
+(user_no, user_id, user_pwd, user_name, gender, phone, email)
+VALUES
+(1, 'user01', 'pass01', '홍길동', '남', '010-1234-5678', 'hong123@gmail.com'),
+(2, 'user02', 'pass02', '유관순', '여', '010-777-7777', 'yu77@gmail.com');
+
+SELECT * FROM user_primarykey;
+
+
+-- # PK 컬럼에 NULL 작성
+INSERT INTO user_primarykey
+(user_no, user_id, user_pwd, user_name, gender, phone, email)
+VALUES
+(null, 'user03', 'pass03', '이순신', '남', '010-777-7777', 'lee222@gmail.com');
+-- # Column 'user_no' cannot be null
+
+-- # PK 컬럼에 중복값 작성
+INSERT INTO user_primarykey
+(user_no, user_id, user_pwd, user_name, gender, phone, email)
+VALUES
+(2, 'user03', 'pass03', '이순신', '남', '010-777-7777', 'lee222@gmail.com');
+-- #  Duplicate entry '2' for key 'user_primarykey.PRIMARY'
+
+
+-- [pk 활용 방법]
+-- pk로 설정된 컬럼에는 고유 인덱스가 자동 추가된다
+--  --> 인덱스가 설정된 컬럼을 where절에 언급하면 조회 속도가 상승한다
+--  --> where 조건으로 사용
+select * from user_primarykey
+where user_no = 2;
+
+
+-- PK 복합키 확인
+create table order_composite_pk (
+    user_id int,
+    prod_id int,
+    count int default 1,
+    ordered_at datetime default (current_timestamp),
+
+    primary key(user_id, prod_id, ordered_at)
+);
+
+select * from order_composite_pk;
+
+insert into order_composite_pk
+values (1, 1, 10, now());
+
+insert into order_composite_pk
+values (2, 1, 5, now());
+
+insert into order_composite_pk
+values (3, 100, default, now());
+
+select * from order_composite_pk;
+
+-- 복합 PK로 설정된 컬럼 중 하나라도 NULL이면 안된다!
+insert into order_composite_pk
+values (null, 100, default, now());
+-- Column 'user_id' cannot be null
+
+-- 복합 PK로 설정된 모든 컬럼 값이 같은면 중복이다!
+insert into order_composite_pk
+(select * from order_composite_pk where user_id = 3);
+

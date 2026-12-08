@@ -1,0 +1,108 @@
+-- 10_ddl.sql
+
+/*
+# DDL (Data Definition Language)
+# - 데이터베이스 스키마(객체)를
+#   만들고(CREATE), 수정하고(ALTER), 삭제(DROP)하는 구문
+# - DDL 구문은 실행 시 바로 DB에 반영된다
+
+# [주의사항]
+# *** 절대 DML과 DDL을 혼용해서 작성하지 말자 ***
+# 1. DML 구문 수행 -> 트랜잭션에 담김
+# 2. 중간에 DDL 구문 수행
+# 3. 트랜잭션 내용이 자동 COMMIT
+*/
+
+-- # =================================
+-- ### create table
+/* [작성법]
+   create table [if not exists] 테이블명(
+     컬럼1 자료형 [제약조건|auto increment] [default] [comment],
+     컬럼2 자료형 [제약조건] [default] [comment],
+     컬럼3 자료형 [제약조건] [default] [comment],
+     ...
+   );
+ */
+
+-- # auto_increment : 숫자 자동 증가 옵션
+-- # 기본적으로 PK 컬럼에만 사용 가능
+
+create table product(
+  id    int primary key auto_increment comment '상품식별코드', 
+  name  varchar(100) not null comment '상품명', 
+  price int not null default 0 comment '상품가격',
+  created_at datetime default current_timestamp comment '상품등록일시'
+);
+
+
+-- 생성한 테이블 조회
+select * from product; 
+
+-- 테이블의 DDL 구문 확인
+show create table product;
+
+-- 테이블 설명 조회
+desc product;
+
+
+-- 테이블의 메타정보를 조회하는 구문
+select
+    *
+from
+    information_schema.tables
+where
+    table_schema = 'menudb'
+and
+    table_name = 'product';
+
+
+-- product 테이블에 데이터 추가(INSERT)
+insert into product(name) values('텀블러');
+select * from product;
+
+insert into product(name, price) values('머그컵', 5000);
+select * from product;
+
+
+-- # ===================================================
+-- ### 제약조건(constraint)
+-- # - 테이블 컬럼에 붙어
+-- #   INSERT, UPDATE 시 각 컬럼에 기록되는 값에 대한 조건을 설정하는 방법
+-- # - 데이터 무결성을 보장하는 목적으로 사용
+-- # - 종류: NOT NULL, UNIQUE, PRIMARY KEY, FOREIGN KEY, CHECK
+
+-- 제약조건 확인 방법
+desc product;
+
+select
+    *
+from
+    information_schema.table_constraints
+where
+    constraint_schema = 'menudb'
+and
+    table_name = 'tbl_menu';
+
+
+-- # NOT NULL : 지정된 컬럼은 NULL일 수 없다 == 값 필수
+-- # UNIQUE : 지정된 컬럼에는 중복되는 값을 저장할 수 없다
+
+DROP TABLE IF EXISTS user_unique;
+
+CREATE TABLE IF NOT EXISTS user_unique (
+    user_no INT NOT NULL,
+    user_id VARCHAR(255) NOT NULL,
+    user_pwd VARCHAR(255) NOT NULL,
+    user_name VARCHAR(255) NOT NULL,
+    gender VARCHAR(3),
+    phone VARCHAR(255) NOT NULL UNIQUE, -- 컬럼 레벨 제약 조건 설정
+    email VARCHAR(255)
+    -- , UNIQUE (phone) -- 테에블 레벨 제약 조건 설정
+);
+
+desc user_unique;
+
+
+
+
+
